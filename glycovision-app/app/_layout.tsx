@@ -146,6 +146,7 @@ function RootLayoutNav() {
           <Stack.Screen name="low-help" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="notifications" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="activity" options={{ headerShown: false, presentation: 'card' }} />
+          <Stack.Screen name="voice" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="medicines" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="report" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="my-data" options={{ headerShown: false, presentation: 'card' }} />

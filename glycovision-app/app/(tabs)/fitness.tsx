@@ -124,7 +124,7 @@ export default function FitnessScreen() {
           onGoals={() => setSheet('goals')}
           onVital={setSheet}
           onDelete={askDelete}
-          onVoice={() => router.push('/(tabs)/voice')}
+          onVoice={() => router.push('/voice' as any)}
         />
       ) : error ? (
         <Card>

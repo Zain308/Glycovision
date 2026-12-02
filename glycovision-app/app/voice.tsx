@@ -5,6 +5,7 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
+  Pressable,
   Alert,
   ActivityIndicator,
   ScrollView,
@@ -589,6 +590,16 @@ export default function VoiceScreen() {
             required.
           </Text>
         </View>
+
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          style={styles.close}
+        >
+          <Ionicons name="close" size={24} color={colors.text} />
+        </Pressable>
       </View>
 
       {/* HOW TO RECORD */}
@@ -1344,6 +1355,8 @@ const styles = StyleSheet.create({
     // Room above the floating tab bar.
     paddingBottom: 140,
   },
+
+  close: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
 
   header: {
     flexDirection: "row",

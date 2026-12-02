@@ -448,7 +448,7 @@ export default function ProfileScreen() {
           tone="warning"
           title="Voice checks"
           detail="Add stress context to your advice. They never change an insulin dose."
-          onPress={() => router.push("/(tabs)/voice")}
+          onPress={() => router.push("/voice" as any)}
         />
         <View style={styles.divider} />
         <ListRow

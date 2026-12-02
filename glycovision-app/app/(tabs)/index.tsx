@@ -311,7 +311,7 @@ export default function DashboardScreen() {
   const openInput = (key: InputKey) => {
     if (key === "sugar") setBgModalVisible(true);
     else if (key === "food") router.push("/(tabs)/scanner");
-    else if (key === "stress") router.push("/(tabs)/voice");
+    else if (key === "stress") router.push("/voice" as any);
     else if (key === "insulin") router.push("/(tabs)/bolus");
     else if (key === "activity") router.push("/(tabs)/fitness" as any);
     else router.push("/(tabs)/profile");
@@ -672,7 +672,7 @@ export default function DashboardScreen() {
           <QuickAction
             label="Voice"
             tone="brand"
-            onPress={() => router.push("/(tabs)/voice")}
+            onPress={() => router.push("/voice" as any)}
             renderIcon={(c, s) => <Ionicons name="mic-outline" size={s} color={c} />}
           />
         </View>

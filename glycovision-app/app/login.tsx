@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { LogoMark } from '@/components/ui/Logo';
 import { colors, radius, shadow } from '@/constants/theme';
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/config';
 import { googleEnabled, signInWithGoogle } from '@/lib/googleSignIn';
 
 function Field({
@@ -73,9 +74,14 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({ email: email.trim(), password });
+        const { error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          // After "Confirm" in the email: a page that says so, not localhost.
+          options: { emailRedirectTo: `${API_URL}/auth/confirmed` },
+        });
         if (error) throw error;
-        Alert.alert('Check your email', 'Confirm your account, then log in.');
+        Alert.alert('Check your email', 'We sent you a link. Tap Confirm in the email, then come back here and sign in.');
         setIsSignUp(false);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -91,7 +97,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior="padding">
       <LinearGradient
         colors={['#D7E7FF', '#EEF5FF', colors.bg]}
         locations={[0, 0.45, 1]}

@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { StatusPill } from '@/components/ui/Bits';
 import { colors, radius, tabular } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
+import { plainMessage } from '@/lib/errors';
 import { onMealLogged } from '@/lib/notifications';
 import { getFoodLibrary, logMeal, type LibraryFood } from '@/services/api';
 
@@ -57,7 +58,7 @@ export default function LibraryScreen() {
       haptic.success();
       onMealLogged(f.display_name);
     } catch (e) {
-      Alert.alert('Could not log this meal', e instanceof Error ? e.message : 'Try again.');
+      Alert.alert('Could not log this meal', plainMessage(e, 'Please try again.'));
     } finally {
       setLogging(false);
     }

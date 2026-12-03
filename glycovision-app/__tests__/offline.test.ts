@@ -269,7 +269,7 @@ describe('saved copies', () => {
     fetchMock.mockImplementation(() => res({ readings: [] }));
     await getBgHistory(24);
     fetchMock.mockImplementation(() => res({ detail: 'boom' }, 500));
-    await expect(getBgHistory(24)).rejects.toThrow(/boom/);
+    await expect(getBgHistory(24)).rejects.toThrow(/isn't working right now/);
   });
 
   test('a hanging connection shows the copy within seconds', async () => {

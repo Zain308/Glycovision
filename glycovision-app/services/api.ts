@@ -1,4 +1,5 @@
 import { storedSession, supabase } from "@/lib/supabase";
+import { friendly, problem } from "@/lib/errors";
 import { copyOf, flush, isDisconnected, isOffline, keepCopy, OfflineError, offlineState, openOutbox, reached, removeWaiting, requireSynced, send, setUploader, showingCopy, type Entry, type UploadResult } from "@/lib/offline";
 import { sameDay, withMedicines, withReadings, withSummary, withTimeline, type Summary } from "@/lib/offlineView";
 import { API_URL } from "@/lib/config";
@@ -170,14 +171,12 @@ async function authHeaders() {
       reached(false);
       throw new OfflineError();
     }
-    throw new Error(
-      `Could not read authentication session: ${error.message}`
-    );
+    throw new Error("Your sign-in has expired. Please log out and sign in again.");
   }
 
   if (!data.session) {
     throw new Error(
-      "Not logged in — please log in again."
+      "You're signed out. Please sign in again."
     );
   }
 
@@ -242,7 +241,7 @@ async function synced() {
 /** Save on the phone, then upload now or when internet is back. */
 async function log(kind: Entry["kind"], path: string, body: Record<string, any>, group?: string): Promise<any> {
   const uid = await currentUid();
-  if (!uid) throw new Error("Not logged in — please log in again.");
+  if (!uid) throw new Error("You're signed out. Please sign in again.");
   return send(uid, kind, path, body, group);
 }
 
@@ -270,7 +269,7 @@ setUploader(async (entry, age, uid): Promise<UploadResult> => {
     if (res.ok) return { type: "ok", data: await res.json().catch(() => ({ status: "logged" })) };
     if (res.status === 401 || res.status === 403) return { type: "no_internet" };
     if (res.status >= 500 || res.status === 408 || res.status === 429) return { type: "later", message: res.status === 503 ? await plain(res) : undefined };
-    return { type: "refused", message: await plain(res) };
+    return { type: "refused", message: friendly(res.status, await res.text().catch(() => ""), "Saving this entry") };
   } catch (e) {
     return isOffline(e) ? { type: "no_internet" } : { type: "later" };
   }
@@ -344,9 +343,7 @@ export async function analyzeMeal(
     submitResult.status < 200 ||
     submitResult.status >= 300
   ) {
-    throw new Error(
-      `Meal submission failed (${submitResult.status}): ${submitResult.body}`
-    );
+    throw new Error(friendly(submitResult.status, submitResult.body, "The photo scan"));
   }
 
   let submission: any;
@@ -357,7 +354,7 @@ export async function analyzeMeal(
     );
   } catch {
     throw new Error(
-      "Meal submission returned an invalid response."
+      "The photo scan didn't work. Please try again."
     );
   }
 
@@ -366,7 +363,7 @@ export async function analyzeMeal(
 
   if (!job_id) {
     throw new Error(
-      "Meal submission did not return a job ID."
+      "The photo scan didn't work. Please try again."
     );
   }
 
@@ -395,9 +392,7 @@ export async function analyzeMeal(
     );
 
     if (!statusRes.ok) {
-      throw new Error(
-        `Status check failed: ${await statusRes.text()}`
-      );
+      throw await problem(statusRes, "The photo scan");
     }
 
     const job =
@@ -412,15 +407,12 @@ export async function analyzeMeal(
     if (
       job.status === "error"
     ) {
-      throw new Error(
-        job.error ||
-          "Meal analysis failed."
-      );
+      throw new Error("We couldn't read this photo. Try another photo, or pick the dish from the food library.");
     }
   }
 
   throw new Error(
-    "Analysis took too long — please try again."
+    "The scan took too long. Please try again."
   );
 }
 
@@ -452,9 +444,7 @@ export async function calculateIntervention(
   );
 
   if (!res.ok) {
-    throw new Error(
-      `Bolus calculation failed: ${await res.text()}`
-    );
+    throw await problem(res, "Bolus calculation");
   }
 
   return res.json();
@@ -500,9 +490,7 @@ export async function getDishNutrition(
   );
 
   if (!res.ok) {
-    throw new Error(
-      `Dish lookup failed: ${await res.text()}`
-    );
+    throw await problem(res, "Dish lookup");
   }
 
   return res.json();
@@ -577,9 +565,7 @@ export async function updateProfile(
   );
 
   if (!res.ok) {
-    throw new Error(
-      `Profile update failed: ${await res.text()}`
-    );
+    throw await problem(res, "Profile update");
   }
 
   return res.json();
@@ -621,9 +607,7 @@ export async function getCurrentIob() {
   );
 
   if (!res.ok) {
-    throw new Error(
-      `IOB fetch failed: ${await res.text()}`
-    );
+    throw await problem(res, "IOB fetch");
   }
 
   return res.json();
@@ -638,9 +622,7 @@ export async function getPatientSnapshot() {
   );
 
   if (!res.ok) {
-    throw new Error(
-      `Patient snapshot failed: ${await res.text()}`
-    );
+    throw await problem(res, "Patient snapshot");
   }
 
   return res.json();
@@ -658,9 +640,7 @@ export async function generateTrainingSamples(
   );
 
   if (!res.ok) {
-    throw new Error(
-      `Training sample generation failed: ${await res.text()}`
-    );
+    throw await problem(res, "Training sample generation");
   }
 
   return res.json();
@@ -677,9 +657,7 @@ export async function getSpikeModelInfo() {
   );
 
   if (!res.ok) {
-    throw new Error(
-      `Spike model info failed: ${await res.text()}`
-    );
+    throw await problem(res, "Spike model info");
   }
 
   return res.json();
@@ -695,9 +673,7 @@ export async function getSpikeRisk() {
   );
 
   if (!res.ok) {
-    throw new Error(
-      `Spike risk failed: ${await res.text()}`
-    );
+    throw await problem(res, "Spike risk");
   }
 
   return res.json();
@@ -717,12 +693,7 @@ export async function getSpikeIntervention() {
     );
 
   if (!response.ok) {
-    const text =
-      await response.text();
-
-    throw new Error(
-      `Spike intervention failed: ${text}`
-    );
+    throw await problem(response, "This");
   }
 
   return response.json();
@@ -758,9 +729,7 @@ export async function getStressContext(): Promise<StressContext> {
   );
 
   if (!res.ok) {
-    throw new Error(
-      `Stress context failed: ${await res.text()}`
-    );
+    throw await problem(res, "Stress context");
   }
 
   return res.json();
@@ -934,7 +903,7 @@ export interface HealthSample {
 
 async function getJson<T>(path: string, what: string): Promise<T> {
   const res = await fetch(`${BASE_URL}/api/v1${path}`, { headers: await authHeaders() });
-  if (!res.ok) throw new Error(`${what} failed: ${await res.text()}`);
+  if (!res.ok) throw await problem(res, what);
   return res.json();
 }
 
@@ -944,7 +913,7 @@ async function postJson<T>(path: string, body: unknown, what: string): Promise<T
     headers: { ...(await authHeaders()), 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`${what} failed: ${await res.text()}`);
+  if (!res.ok) throw await problem(res, what);
   return res.json();
 }
 
@@ -1145,7 +1114,7 @@ export async function updateMedicine(id: number, m: MedicineInput) {
     headers: { ...(await authHeaders()), 'Content-Type': 'application/json' },
     body: JSON.stringify(m),
   });
-  if (!res.ok) throw new Error(`Medicine failed: ${await res.text()}`);
+  if (!res.ok) throw await problem(res, "Medicine");
 }
 export const removeMedicine = (id: number) => remove(`/medicines/${id}`, 'Delete');
 export const logMedicine = (id: number, day: string, time: string, status: 'taken' | 'skipped' | null) =>
@@ -1161,7 +1130,7 @@ export const addVital = (kind: VitalKind, value: number, value2?: number) =>
 
 async function remove(path: string, what: string) {
   const res = await fetch(`${BASE_URL}/api/v1${path}`, { method: 'DELETE', headers: await authHeaders() });
-  if (!res.ok) throw new Error(`${what} failed: ${await res.text()}`);
+  if (!res.ok) throw await problem(res, what);
 }
 export const deleteVital = (id: number) => remove(`/vitals/${id}`, 'Delete');
 export const deleteActivity = (id: number) => remove(`/activity/${id}`, 'Delete');
@@ -1209,7 +1178,7 @@ export async function getStressPattern(): Promise<StressPattern> {
     headers: await authHeaders(),
   });
   if (!res.ok) {
-    throw new Error(`Stress pattern failed: ${await res.text()}`);
+    throw await problem(res, "Stress pattern");
   }
   return res.json();
 }
@@ -1266,13 +1235,7 @@ export async function getVoiceHistory(
 
   if (!response.ok) {
 
-    const text =
-      await response.text();
-
-
-    throw new Error(
-      `Voice history failed (${response.status}): ${text}`
-    );
+    throw await problem(response, "This");
 
   }
 

@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/Typography';
 import { Button } from '@/components/ui/Button';
 import { colors, radius } from '@/constants/theme';
 import { updateProfile } from '@/services/api';
+import { ProfileGate } from '@/components/ProfileGate';
 
 const KEY = 'gv.disclaimer.v1';
 
@@ -25,11 +26,14 @@ const POINTS = [
 
 export function DisclaimerGate() {
   const [open, setOpen] = useState(false);
+  // The profile step comes right after this one, never on top of it.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((v) => setOpen(v !== '1'))
-      .catch(() => setOpen(true));
+      .catch(() => setOpen(true))
+      .finally(() => setReady(true));
   }, []);
 
   const accept = async () => {
@@ -39,6 +43,8 @@ export function DisclaimerGate() {
   };
 
   return (
+    <>
+    {ready && !open ? <ProfileGate /> : null}
     <Modal visible={open} animationType="slide" transparent onRequestClose={() => {}}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
@@ -59,6 +65,7 @@ export function DisclaimerGate() {
         </View>
       </View>
     </Modal>
+    </>
   );
 }
 

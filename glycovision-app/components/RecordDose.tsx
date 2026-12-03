@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { SectionHeader } from '@/components/ui/Bits';
 import { colors, radius, tabular } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
+import { plainMessage } from '@/lib/errors';
 import { logBolus, type TimelineEvent } from '@/services/api';
 
 const MAX_UNITS = 50;
@@ -39,7 +40,7 @@ export function RecordDose({ onSaved }: { onSaved: () => void }) {
       setText('');
       onSaved();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save this dose.');
+      setError(plainMessage(e, 'Could not save this dose.'));
     } finally {
       busy.current = false;
       setSaving(false);

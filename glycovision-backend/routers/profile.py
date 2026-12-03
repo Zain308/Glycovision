@@ -65,10 +65,10 @@ def update_profile(
     )
 
     if not res.data:
-        raise HTTPException(
-            status_code=404,
-            detail="Profile not found",
-        )
+        # An account whose profile row was never made: make it now.
+        res = db.table("profiles").insert({"id": user_id, **update_data}).execute()
+        if not res.data:
+            raise HTTPException(status_code=404, detail="Profile not found")
 
     return {
         "status": "updated",

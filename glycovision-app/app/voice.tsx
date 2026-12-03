@@ -39,6 +39,7 @@ import { router } from "expo-router";
 import { StressContextCard } from "@/components/StressContextCard";
 import { ResearchNote } from "@/components/ui/ResearchNote";
 import { isDisconnected } from "@/lib/offline";
+import { friendly, plainMessage } from "@/lib/errors";
 import { supabase } from "@/lib/supabase";
 
 import { colors, spacing, radius, type } from "@/constants/theme";
@@ -413,9 +414,7 @@ export default function VoiceScreen() {
       console.log("[Voice Upload] Raw response:", uploadResult.body);
 
       if (uploadResult.status < 200 || uploadResult.status >= 300) {
-        throw new Error(
-          `Voice analysis failed (${uploadResult.status}): ${uploadResult.body}`,
-        );
+        throw new Error(friendly(uploadResult.status, uploadResult.body, "The voice check"));
       }
 
       let dataResult: VoiceResult;
@@ -445,8 +444,8 @@ export default function VoiceScreen() {
       console.error("[Voice] Error stack:", error?.stack);
 
       Alert.alert(
-        "Voice analysis",
-        error?.message || "Could not analyze this recording.",
+        "Voice check didn't work",
+        plainMessage(error, "Could not analyse this recording. Please try again."),
       );
     } finally {
       setLoading(false);
@@ -541,7 +540,7 @@ export default function VoiceScreen() {
 
   const recordingHint = useMemo(() => {
     if (!isRecording) {
-      return "Speak naturally for about 8–15 seconds. You can say anything you like.";
+      return "Speak for at least 4 seconds; 8–15 seconds is best. You can say anything you like.";
     }
 
     if (durationSeconds < MIN_RECORDING_SECONDS) {
@@ -617,7 +616,7 @@ export default function VoiceScreen() {
 
           <InstructionStep
             number="3"
-            text="Speak for about 8–15 seconds and keep your phone at a comfortable, consistent distance."
+            text="Speak for at least 4 seconds (8–15 is best) and keep your phone at a comfortable, consistent distance."
           />
         </View>
       </Card>

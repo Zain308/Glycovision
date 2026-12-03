@@ -62,6 +62,7 @@ import { onBloodSugarLogged, onForecast, remindToCheck } from "@/lib/notificatio
 import { syncNow } from "@/lib/healthConnect";
 import { todayLine } from "@/lib/medicines";
 import { useOffline } from "@/lib/offline";
+import { plainMessage } from "@/lib/errors";
 import { OfflinePlan, OfflineRow } from "@/components/OfflineCards";
 
 // ---------------------------------------------------------
@@ -228,7 +229,7 @@ export default function DashboardScreen() {
                 haptic.success();
                 load(true);
               })
-              .catch((error) => Alert.alert("Not deleted", error instanceof Error ? error.message : "Try again.")),
+              .catch((error) => Alert.alert("Not deleted", plainMessage(error, "Please try again."))),
         },
       ],
     );

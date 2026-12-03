@@ -34,6 +34,7 @@ import { AnimatedNumber } from "@/components/ui/Motion";
 import { onMealLogged } from "@/lib/notifications";
 import { haptic } from "@/lib/haptics";
 import { isDisconnected, isOffline } from "@/lib/offline";
+import { plainMessage } from "@/lib/errors";
 import { colors, radius, tabular } from "@/constants/theme";
 import {
   MealNutrition,
@@ -121,7 +122,7 @@ export default function ScannerScreen() {
         return;
       }
       console.error("Scan failed:", e.message || e);
-      Alert.alert("Error", e.message || "Could not reach the backend. Check IP & server.");
+      Alert.alert("Scan didn't work", plainMessage(e, "Could not scan this photo. Please try again."));
     } finally {
       setLoading(false);
     }

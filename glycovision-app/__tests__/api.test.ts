@@ -67,11 +67,11 @@ test('a hanging request times out instead of spinning forever', async () => {
 
 test('server error is reported, not swallowed', async () => {
   fetchMock.mockReturnValue(Promise.resolve(new Response('boom', { status: 500 })));
-  await expect(getFoodLibrary()).rejects.toThrow(/boom/);
+  await expect(getFoodLibrary()).rejects.toThrow(/isn't working right now/);
 });
 
 test('logged-out user gets a clear error and no request is sent', async () => {
   (supabase.auth.getSession as jest.Mock).mockResolvedValueOnce({ data: { session: null }, error: null });
-  await expect(getFoodLibrary()).rejects.toThrow(/log in/i);
+  await expect(getFoodLibrary()).rejects.toThrow(/sign in/i);
   expect(fetchMock).not.toHaveBeenCalled();
 });

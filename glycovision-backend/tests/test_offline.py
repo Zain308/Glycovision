@@ -168,3 +168,8 @@ def test_timeline_gives_ids(client, dash):
                  "bolus_logs": [{"id": 3, "user_id": USER, "dose_units": 4, "carbs": 30, "logged_at": now}]}
     events = client.get("/api/v1/timeline-today").json()["events"]
     assert sorted((e["type"], e["id"]) for e in events) == [("bg", 1), ("insulin", 3), ("meal", 2)]
+
+
+def test_email_confirmed_page_needs_no_login(anon_client):
+    r = anon_client.get("/auth/confirmed")
+    assert r.status_code == 200 and "Your email is confirmed" in r.text and "text/html" in r.headers["content-type"]

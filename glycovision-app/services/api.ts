@@ -1,5 +1,7 @@
 import { storedSession, supabase } from "@/lib/supabase";
 import { friendly, problem } from "@/lib/errors";
+import { SIGNED_OUT_KEY } from "@/lib/authErrors";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { copyOf, flush, isDisconnected, isOffline, keepCopy, OfflineError, offlineState, openOutbox, reached, removeWaiting, requireSynced, send, setUploader, showingCopy, type Entry, type UploadResult } from "@/lib/offline";
 import { sameDay, withMedicines, withReadings, withSummary, withTimeline, type Summary } from "@/lib/offlineView";
 import { API_URL } from "@/lib/config";
@@ -171,7 +173,11 @@ async function authHeaders() {
       reached(false);
       throw new OfflineError();
     }
-    throw new Error("Your sign-in has expired. Please log out and sign in again.");
+    // It can't be renewed (password changed, account removed, or signed out
+    // elsewhere): go back to the login screen instead of failing every call.
+    await AsyncStorage.setItem(SIGNED_OUT_KEY, "expired").catch(() => {});
+    await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    throw new Error("Your sign-in has expired. Please log in again.");
   }
 
   if (!data.session) {

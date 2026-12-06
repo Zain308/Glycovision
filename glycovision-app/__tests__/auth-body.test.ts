@@ -16,6 +16,8 @@ describe('sign-up and sign-in messages', () => {
     [{ code: 'weak_password', message: 'Password should be at least 6 characters.' }, /at least 6/],
     [{ message: 'Unable to validate email address: invalid format' }, /valid email/],
     [new TypeError('Network request failed'), /No internet/],
+    [{ code: 'unexpected_failure', message: 'Error sending confirmation email', status: 500 }, /couldn't send the email/],
+    [{ message: 'Error sending recovery email' }, /couldn't send the email/],
     [{ message: '{"detail":"boom"} (500)' }, /boom|Something went wrong/],
   ])('%o', (e, re) => {
     const m = authMessage(e);

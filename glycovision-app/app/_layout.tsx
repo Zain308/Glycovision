@@ -29,6 +29,7 @@ import { AutoVoiceCheck } from '@/components/AutoVoiceCheck';
 import '@/lib/backgroundSync';
 import { configureNotifications, listenForTaps } from '@/lib/notifications';
 import { useOfflineSync } from '@/lib/useOfflineSync';
+import { signInHeld } from '@/lib/authHold';
 
 // A crashed screen shows a calm "Try again" page instead of a red error.
 export function ErrorBoundary(props: { error: Error; retry: () => Promise<void> }) {
@@ -57,6 +58,8 @@ function useAuthSession() {
       .then((stored) => setSession((now: any) => now ?? stored))
       .finally(() => setReady(true));
     const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      // A password reset signs in only to save the new password: stay on login.
+      if (newSession && signInHeld()) return;
       if (newSession || event === 'SIGNED_OUT') setSession(newSession);
     });
     return () => listener.subscription.unsubscribe();
@@ -150,6 +153,7 @@ function RootLayoutNav() {
           <Stack.Screen name="medicines" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="report" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="my-data" options={{ headerShown: false, presentation: 'card' }} />
+          <Stack.Screen name="delete-account" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="workout" options={{ headerShown: false, presentation: 'card', gestureEnabled: false }} />
         </Stack>
         <OfflineBanner />

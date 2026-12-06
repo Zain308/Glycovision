@@ -29,6 +29,7 @@ import {
   signUpWasDuplicate,
 } from "@/lib/authErrors";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { holdSignIn } from "@/lib/authHold";
 
 // The email waiting for its code, so leaving for the mail app and coming
 // back (even if Android closed GlycoVision meanwhile) opens the code screen.
@@ -80,8 +81,10 @@ export default function LoginScreen() {
     googleEnabled().then(setGoogle);
     AsyncStorage.getItem(SIGNED_OUT_KEY)
       .then((why) => {
-        if (why !== "expired") return;
-        setNotice("Your sign-in expired. Please log in again.");
+        if (why === "deleted")
+          setNotice("Your account and all its data were deleted. You can create a new account with the same email any time.");
+        else if (why === "expired") setNotice("Your sign-in expired. Please log in again.");
+        else return;
         AsyncStorage.removeItem(SIGNED_OUT_KEY).catch(() => {});
       })
       .catch(() => {});
@@ -194,15 +197,31 @@ export default function LoginScreen() {
     if (weak) return setError(weak);
     setError(null);
     setLoading(true);
+    // The code signs in for a moment; keep the app closed meanwhile.
+    holdSignIn(true);
+    let signedIn = false;
     try {
       const { error } = await supabase.auth.verifyOtp({ email: resetFor!, token, type: "recovery" });
       if (error) throw error;
-      // Signed in by the code; now store the new password.
+      signedIn = true;
       const { error: saveError } = await supabase.auth.updateUser({ password: newPassword });
       if (saveError) throw saveError;
+      // Saved. Leave that short sign-in and log in like any other time.
+      await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      signedIn = false;
+      const address = resetFor!;
+      closeForgot();
+      setIsSignUp(false);
+      setEmail(address);
+      setPassword("");
+      setNotice("Your password was changed. Log in with your new password.");
     } catch (e) {
       setError(authMessage(e));
     } finally {
+      // A code that worked but a password that didn't save: sign out again,
+      // so a new code can be asked for.
+      if (signedIn) await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      holdSignIn(false);
       setLoading(false);
     }
   };

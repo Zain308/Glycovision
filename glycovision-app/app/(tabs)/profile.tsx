@@ -460,6 +460,15 @@ export default function ProfileScreen() {
       </Card>
 
       <Button label="Log out" icon="log-out-outline" variant="secondary" onPress={handleLogout} style={styles.logout} />
+      <Pressable
+        onPress={() => router.push("/delete-account" as any)}
+        style={styles.deleteRow}
+        accessibilityRole="button"
+        accessibilityLabel="Delete account and all data"
+      >
+        <Ionicons name="trash-outline" size={18} color={colors.dangerText} />
+        <Text style={styles.deleteText}>Delete account and all data</Text>
+      </Pressable>
     </Screen>
   );
 }
@@ -532,4 +541,6 @@ const styles = StyleSheet.create({
 
   divider: { height: 1, backgroundColor: colors.divider },
   logout: { marginTop: 8 },
+  deleteRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 48, marginTop: 10, marginBottom: 8 },
+  deleteText: { fontSize: 15, fontWeight: "700", color: colors.dangerText },
 });

@@ -23,6 +23,8 @@ export function authMessage(e: unknown): string {
     return "Too many emails were sent in a short time. Please wait a few minutes, then try again.";
   if (/otp_expired|token has expired|invalid.*token|token.*invalid/.test(text))
     return "That code is wrong or has expired. Check it, or send a new code.";
+  if (/error sending|unexpected_failure.*email|smtp/.test(text))
+    return "We couldn't send the email with your code right now. Please try again in a few minutes.";
   if (/same_password|different from the old/.test(text))
     return "Choose a password different from your old one.";
   if (/weak_password|password should be|at least 6/.test(text))

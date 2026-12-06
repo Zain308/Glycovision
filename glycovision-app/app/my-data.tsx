@@ -2,27 +2,20 @@
 // The user's own data: what is kept, download everything, delete everything.
 
 import React, { useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { router } from 'expo-router';
 
-import { Text, TextInput } from '@/components/ui/Typography';
+import { Text } from '@/components/ui/Typography';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { SectionHeader } from '@/components/ui/Bits';
 import { colors, radius } from '@/constants/theme';
-import { setBackground } from '@/lib/backgroundSync';
-import { stopRecorder } from '@/lib/stepRecorder';
-import { scheduleMedicines } from '@/lib/notifications';
-import { supabase } from '@/lib/supabase';
 import { copyTime } from '@/components/OfflineCards';
 import { flush, removeProblem, useOffline } from '@/lib/offline';
 import { entryName } from '@/lib/offlineView';
-import { deleteMyAccount, exportMyData } from '@/services/api';
+import { downloadMyData } from '@/lib/account';
 
 const KEPT: [React.ComponentProps<typeof Ionicons>['name'], string][] = [
   ['water-outline', 'Blood sugar, meals, insulin and medicines you log'],
@@ -32,8 +25,7 @@ const KEPT: [React.ComponentProps<typeof Ionicons>['name'], string][] = [
 ];
 
 export default function MyDataScreen() {
-  const [busy, setBusy] = useState<'export' | 'delete' | null>(null);
-  const [word, setWord] = useState('');
+  const [busy, setBusy] = useState<'export' | null>(null);
   const net = useOffline();
   const [uploading, setUploading] = useState(false);
 
@@ -46,49 +38,13 @@ export default function MyDataScreen() {
   const download = async () => {
     setBusy('export');
     try {
-      const json = JSON.stringify(await exportMyData(), null, 1);
-      if (Platform.OS === 'web') {
-        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'glycovision-my-data.json';
-        a.click();
-        URL.revokeObjectURL(url);
-      } else {
-        const file = new File(Paths.cache, 'glycovision-my-data.json');
-        if (file.exists) file.delete();
-        file.create();
-        file.write(json);
-        await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Save your data' });
-      }
+      await downloadMyData();
     } catch (e) {
       console.log('Export failed', e);
       Alert.alert('Could not prepare your data', 'Check your internet and try again.');
     } finally {
       setBusy(null);
     }
-  };
-
-  const askDelete = () =>
-    Alert.alert('Delete everything?', 'Your account and all your health data will be deleted for good. This can’t be undone.', [
-      { text: 'Keep my account', style: 'cancel' },
-      { text: 'Delete for good', style: 'destructive', onPress: remove },
-    ]);
-
-  const remove = async () => {
-    setBusy('delete');
-    try {
-      await deleteMyAccount();
-    } catch {
-      setBusy(null);
-      Alert.alert('Not deleted', 'Something went wrong and your account was kept. Check your internet and try again.');
-      return;
-    }
-    // The server part is done. Clean this phone too, then leave.
-    await Promise.all([stopRecorder(), setBackground(false), scheduleMedicines([], false)]).catch(() => {});
-    const mine = (await AsyncStorage.getAllKeys().catch(() => [] as readonly string[])).filter((k) => k.startsWith('gv.'));
-    await AsyncStorage.multiRemove([...mine]).catch(() => {});
-    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   };
 
   return (
@@ -156,10 +112,8 @@ export default function MyDataScreen() {
 
       <SectionHeader title="Delete" />
       <Card>
-        <Text style={styles.text}>Deletes your account and all your health data for good. Download a copy first if you want to keep it.</Text>
-        <Text style={styles.label}>Type DELETE to continue</Text>
-        <TextInput style={styles.input} value={word} onChangeText={setWord} autoCapitalize="characters" autoCorrect={false} maxLength={10} accessibilityLabel="Type DELETE to continue" />
-        <Button label="Delete my account" icon="trash-outline" size="md" variant="secondary" onPress={askDelete} loading={busy === 'delete'} disabled={!!busy || word.trim() !== 'DELETE'} style={{ marginTop: 12 }} />
+        <Text style={styles.text}>Delete your account and all your health data for good. You can sign up again later with the same email.</Text>
+        <Button label="Delete my account" icon="trash-outline" size="md" variant="secondary" onPress={() => router.push('/delete-account' as any)} disabled={!!busy} style={{ marginTop: 12 }} />
       </Card>
     </Screen>
   );

@@ -68,7 +68,15 @@ jobs:
           echo "$FOOD_SHA256  models/pakistani_food_model.pth" | sha256sum -c -
 
       - name: Run tests
-        run: python -m pytest tests -q
+        run: |
+          set +e
+          python -m pytest tests -q -rfE 2>&1 | tee pytest.log
+          status=${PIPESTATUS[0]}
+          # Show each failing test on the commit and pull request pages.
+          grep -E '^(FAILED|ERROR) ' pytest.log | head -20 | while read -r line; do
+            echo "::error title=Backend test failed::${line}"
+          done
+          exit $status
 
   app:
     name: App type check and tests

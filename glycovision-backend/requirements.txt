@@ -35,6 +35,8 @@ joblib==1.5.3
 # Voice check
 praat-parselmouth==0.4.7
 pydub==0.25.1
+# pydub needs audioop, which Python removed in 3.13; this package puts it back.
+audioop-lts==0.2.2; python_version >= "3.13"
 
 # Tests (not needed on the server)
 # pytest

@@ -30,9 +30,9 @@ jobs:
       FORECAST_SHA256: 9a759be5aba00ca2b1a9a92cb0e061b9e211b9e13bf28f257451bfe632d7861a
       FOOD_SHA256: 0a02e4749ee682877b3a34e19b9aad5c7a7a40d034dc78216a7feb7dd43c6023
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -49,7 +49,7 @@ jobs:
 
       - name: Restore trained models
         id: models
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             glycovision-backend/models/forecast/forecast.joblib
@@ -78,9 +78,9 @@ jobs:
       run:
         working-directory: glycovision-app
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm

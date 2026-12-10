@@ -1,0 +1,15 @@
+# Keeps the CI actions current. App and server packages are updated by hand:
+# Expo packages must match the SDK (`npx expo install --fix`), and the saved
+# models need matching scikit-learn / xgboost versions. Security fixes for all
+# of them still arrive through Dependabot security updates (repo settings).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore

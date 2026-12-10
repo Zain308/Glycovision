@@ -1,0 +1,32 @@
+Copyright (c) 2026 Muhammad Zain Ul Abideen. All rights reserved.
+
+This repository and everything in it (source code, documentation, designs,
+images and configuration) is the property of the copyright holder.
+
+The source is published so that it can be read, reviewed and assessed, for
+example by university examiners, supervisors and prospective employers.
+Reading the code on GitHub, and making the temporary copies that GitHub's
+normal features need (such as viewing or forking within GitHub), is allowed.
+
+No other permission is granted. Without prior written permission from the
+copyright holder you may not use, copy, modify, merge, publish, distribute,
+sublicense, sell, deploy or run this software or any part of it, and you may
+not use it to build a similar product or service.
+
+Third-party components keep their own licences. Datasets, trained model
+weights and libraries named in the README belong to their respective owners
+and are not covered by this notice.
+
+MEDICAL DISCLAIMER: This software is a research prototype. It is not a
+medical device and must not be used to make treatment decisions. Insulin
+estimates and forecasts it produces are not prescriptions.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+For permission requests, open an issue on GitHub or contact the author
+through https://github.com/Zain308.

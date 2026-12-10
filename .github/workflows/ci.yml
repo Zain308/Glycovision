@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: glycovision-backend
+    env:
+      # Same as the Hugging Face Space: no local Ollama there.
+      USE_OLLAMA_FALLBACK: "false"
+      PYTHONDONTWRITEBYTECODE: "1"
+      # The deployed models, pinned by checksum. Change these after retraining.
+      MODEL_BASE: https://huggingface.co/spaces/zyynn/glycovision-api/resolve/main/models
+      FORECAST_SHA256: 9a759be5aba00ca2b1a9a92cb0e061b9e211b9e13bf28f257451bfe632d7861a
+      FOOD_SHA256: 0a02e4749ee682877b3a34e19b9aad5c7a7a40d034dc78216a7feb7dd43c6023
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: glycovision-backend/requirements.txt
+
+      - name: Install system packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt pytest
+
+      - name: Restore trained models
+        id: models
+        uses: actions/cache@v4
+        with:
+          path: |
+            glycovision-backend/models/forecast/forecast.joblib
+            glycovision-backend/models/pakistani_food_model.pth
+          key: models-${{ env.FORECAST_SHA256 }}-${{ env.FOOD_SHA256 }}
+
+      - name: Download trained models
+        if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o models/forecast/forecast.joblib "$MODEL_BASE/forecast/forecast.joblib"
+          curl -fsSL --retry 3 -o models/pakistani_food_model.pth "$MODEL_BASE/pakistani_food_model.pth"
+
+      - name: Check model checksums
+        run: |
+          echo "$FORECAST_SHA256  models/forecast/forecast.joblib" | sha256sum -c -
+          echo "$FOOD_SHA256  models/pakistani_food_model.pth" | sha256sum -c -
+
+      - name: Run tests
+        run: python -m pytest tests -q
+
+  app:
+    name: App type check and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: glycovision-app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: glycovision-app/package-lock.json
+
+      - name: Install packages
+        run: npm ci --no-audit --no-fund
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Run tests
+        run: npx jest --ci

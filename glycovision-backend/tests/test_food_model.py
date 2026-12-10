@@ -11,7 +11,11 @@ import pytest
 from PIL import Image
 
 DATA = Path("E:/Glycovision/kaggle-upload/glycovision-food")
-pytestmark = pytest.mark.skipif(not (DATA / "manifest.csv").exists(), reason="test photos not available")
+WEIGHTS = Path(__file__).resolve().parents[1] / "models" / "pakistani_food_model.pth"
+pytestmark = pytest.mark.skipif(
+    not (DATA / "manifest.csv").exists() or not WEIGHTS.exists(),
+    reason="test photos or food model weights not available",
+)
 
 
 @pytest.fixture(scope="module")

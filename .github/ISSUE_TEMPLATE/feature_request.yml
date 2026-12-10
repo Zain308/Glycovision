@@ -1,0 +1,33 @@
+name: Feature request
+description: An idea that would make GlycoVision more useful.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Who has the problem, and when does it happen?
+      placeholder: "Patients who read Urdu better than English can't follow the dose screen."
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How it could work in the app.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Other ways you thought of
+
+  - type: checkboxes
+    id: medical
+    attributes:
+      label: Medical impact
+      options:
+        - label: This would change how doses, forecasts or safety limits work

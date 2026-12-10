@@ -5,9 +5,15 @@ TestClient: login required, validation, and per-user isolation.
 
 import time
 
+from pathlib import Path
+
 import pytest
 
 from services import job_manager
+
+# The trained food model is not in git (see docs/guides/setup.md).
+FOOD_WEIGHTS = Path(__file__).resolve().parents[1] / "models" / "pakistani_food_model.pth"
+needs_food_model = pytest.mark.skipif(not FOOD_WEIGHTS.exists(), reason="food model weights not installed")
 TEST_USER = "00000000-0000-0000-0000-000000000001"  # same as conftest.TEST_USER
 
 
@@ -67,7 +73,12 @@ def test_routes_require_login(anon_client, method, path):
     assert r.status_code == 401, r.text
 
 
-def test_garbage_token_rejected(anon_client):
+def test_garbage_token_rejected(anon_client, monkeypatch):
+    # A key client like the server's, so the test does not depend on .env.
+    # A token that is not a JWT fails before any key is fetched.
+    import jwt
+    from core import auth
+    monkeypatch.setattr(auth, "_jwk_client", jwt.PyJWKClient("https://example.supabase.co/auth/v1/.well-known/jwks.json"))
     r = anon_client.get("/api/v1/foods", headers={"Authorization": "Bearer not.a.jwt"})
     assert r.status_code == 401
 
@@ -97,6 +108,7 @@ def test_dose_survives_stress_context_failure(client, monkeypatch):
     assert r.status_code == 200
 
 
+@needs_food_model
 def test_dish_nutrition_known_and_unknown(client):
     assert client.get("/api/v1/dish-nutrition/chapati?confidence=0.4").status_code == 200
     assert client.get("/api/v1/dish-nutrition/not_food").status_code == 404

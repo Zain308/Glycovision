@@ -25,3 +25,7 @@ deploy/
 
 # Local build tools (eas-cli lives here, not in the app)
 tools/
+
+# Local AI assistant settings (kept on this PC, not in the repo)
+CLAUDE.md
+.claude/

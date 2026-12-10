@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you refer to this work, please cite it as below."
+title: "GlycoVision: a finger-prick-first diabetes companion with meal recognition, glucose forecasting and dose safety checks"
+type: software
+authors:
+  - family-names: "Ul Abideen"
+    given-names: "Muhammad Zain"
+repository-code: "https://github.com/Zain308/Glycovision"
+version: "1.3.4"
+date-released: "2026-12-06"
+license-url: "https://github.com/Zain308/Glycovision/blob/main/LICENSE"
+keywords:
+  - diabetes
+  - glucose forecasting
+  - food recognition
+  - insulin bolus
+  - mobile health
+  - React Native
+  - FastAPI
+abstract: >-
+  GlycoVision is a mobile diabetes companion for patients who use a
+  finger-prick meter. It recognises South Asian dishes from a photo,
+  forecasts blood sugar for the next 60 minutes with uncertainty bands,
+  suggests an insulin estimate that is checked by a dose simulator, and
+  gives activity advice. It works offline and runs on free-tier services.
